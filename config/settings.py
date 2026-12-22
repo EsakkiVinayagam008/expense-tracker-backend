@@ -20,6 +20,11 @@ ALLOWED_HOSTS = [
     for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     if h.strip()
 ]
+render_host = os.getenv("RENDER_EXTERNAL_HOSTNAME")
+if render_host and render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_host)
+if "expense-tracker-backend-4qd6.onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("expense-tracker-backend-4qd6.onrender.com")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
