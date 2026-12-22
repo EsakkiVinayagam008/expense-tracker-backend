@@ -3,6 +3,7 @@
 import os
 from datetime import timedelta
 from pathlib import Path
+import dj_database_url
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -70,7 +71,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Database configuration: PostgreSQL by default, SQLite optional for offline/CI test runs
+# Database configuration: SQLite (test/CI), DATABASE_URL (Supabase/prod), or local PostgreSQL
 if os.getenv("USE_SQLITE") == "1":
     DATABASES = {
         "default": {
@@ -78,16 +79,30 @@ if os.getenv("USE_SQLITE") == "1":
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+elif os.environ.get("DATABASE_URL"):
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=os.environ.get("DATABASE_URL"),
+            conn_max_age=600,
+            ssl_require=True,
+        )
+    }
 else:
+    db_host = os.getenv("DB_HOST", "127.0.0.1")
+    db_options = {}
+    if db_host not in ("127.0.0.1", "localhost"):
+        db_options["sslmode"] = os.getenv("DB_SSLMODE", "require")
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": os.getenv("POSTGRES_DB", "expense_tracker"),
             "USER": os.getenv("POSTGRES_USER", "postgres"),
             "PASSWORD": os.getenv("POSTGRES_PASSWORD", "123456"),
-            "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+            "HOST": db_host,
             "PORT": os.getenv("DB_PORT", "5432"),
-            "CONN_MAX_AGE": 60,
+            "CONN_MAX_AGE": 600,
+            "OPTIONS": db_options,
         }
     }
 
