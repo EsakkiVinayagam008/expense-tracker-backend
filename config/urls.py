@@ -17,10 +17,15 @@ def health_check(request):
 
 
 urlpatterns = [
+    path("", health_check, name="root-health-check"),
     path("admin/", admin.site.urls),
     path("api/health/", health_check, name="health-check"),
     path("api/auth/", include("accounts.urls")),
     path("api/", include("finance.urls")),
+    # Root-level aliases so clients without /api prefix also work
+    path("health/", health_check, name="root-health-alias"),
+    path("auth/", include(("accounts.urls", "accounts"), namespace="root-accounts")),
+    path("", include(("finance.urls", "finance"), namespace="root-finance")),
 ]
 
 if settings.DEBUG:
